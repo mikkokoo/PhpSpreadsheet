@@ -136,7 +136,7 @@ class Styles extends BaseParserClass
         }
     }
 
-    public function readFillStyle(Fill $fillStyle, SimpleXMLElement $fillStyleXml): void
+    public function readFillStyle(Fill $fillStyle, SimpleXMLElement $fillStyleXml, bool $nullFillToSolid = false): void
     {
         if ($fillStyleXml->gradientFill) {
             /** @var SimpleXMLElement $gradientFill */
@@ -177,6 +177,19 @@ class Styles extends BaseParserClass
             }
             $patternType = ($type === '') ? $defaultFillStyle : $type;
 
+            if ($nullFillToSolid) {
+                if ($patternType === '') {
+                    $patternType = Fill::FILL_SOLID;
+                }
+                if (!$fgFound && $bgFound) {
+                    $fillStyle->getStartColor()->setARGB($this->readColor($fillStyleXml->patternFill->bgColor, true));
+                    $fgFound = true;
+                }
+                if (!$bgFound && $fgFound && $fillStyleXml->patternFill->fgColor) {
+                    $fillStyle->getEndColor()->setARGB($this->readColor($fillStyleXml->patternFill->fgColor, true));
+                    $bgFound = true;
+                }
+            }
             $fillStyle->setFillType($patternType);
             if (
                 !$fgFound // no foreground color specified
@@ -305,7 +318,7 @@ class Styles extends BaseParserClass
     /**
      * Read style.
      */
-    public function readStyle(Style $docStyle, SimpleXMLElement|stdClass $style): void
+    public function readStyle(Style $docStyle, SimpleXMLElement|stdClass $style, bool $nullFillToSolid = false): void
     {
         if ($style instanceof SimpleXMLElement) {
             $this->readNumberFormat($docStyle->getNumberFormat(), $style->numFmt);
@@ -318,7 +331,7 @@ class Styles extends BaseParserClass
         }
 
         if (isset($style->fill)) {
-            $this->readFillStyle($docStyle->getFill(), $style->fill);
+            $this->readFillStyle($docStyle->getFill(), $style->fill, $nullFillToSolid);
         }
 
         if (isset($style->border)) {
@@ -424,7 +437,7 @@ class Styles extends BaseParserClass
             if ($this->styleXml->dxfs) {
                 foreach ($this->styleXml->dxfs->dxf as $dxf) {
                     $style = new Style(false, true);
-                    $this->readStyle($style, $dxf);
+                    $this->readStyle($style, $dxf, true);
                     $dxfs[] = $style;
                 }
             }

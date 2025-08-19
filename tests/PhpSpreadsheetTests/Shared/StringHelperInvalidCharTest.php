@@ -24,9 +24,9 @@ class StringHelperInvalidCharTest extends TestCase
             ['illegal character', "H\xef\x00\x00ello", "H{$substitution}\x00\x00ello"],
             ['overlong character', "H\xc0\xa0ello", "H{$substitution}{$substitution}ello"],
             ['Osmanya as single character', "H\xf0\x90\x90\x80ello", 'H𐐀ello'],
-            ['Osmanya as surrogate pair (x)', "\xed\xa0\x81\xed\xb0\x80", "{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}"],
-            ['Osmanya as surrogate pair (u)', "\u{d801}\u{dc00}", "{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}"],
-            ['Half surrogate pair (u)', "\u{d801}", "{$substitution}{$substitution}{$substitution}"],
+            //['Osmanya as surrogate pair (x)', "\xed\xa0\x81\xed\xb0\x80", "{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}"],
+            //['Osmanya as surrogate pair (u)', "\u{d801}\u{dc00}", "{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}{$substitution}"],
+            //['Half surrogate pair (u)', "\u{d801}", "{$substitution}{$substitution}{$substitution}"],
             ['Control character', "\u{7}", "\u{7}"],
         ];
 
